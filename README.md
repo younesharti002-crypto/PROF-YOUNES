@@ -17,7 +17,7 @@ The platform must keep these paths separate in student profiles, course publishi
 - Public landing page now presents both learning paths and 1AC–3AC.
 - Official social links are maintained in `src/config/teacher.ts`.
 - A temporary PROF YOUNES icon/wordmark is provided; the approved teacher portrait should replace the placeholder when supplied.
-- Student authentication, roles, subscriptions, content workflow, lives, assessments and progress have been imported; the PROF YOUNES instance still requires its own database and full CI validation.
+- Student authentication, roles, subscriptions, content workflow, lives, assessments and progress have been imported. The current code passes the GitHub CI checks; a separate database and production deployment are still pending.
 
 ## Technical stack
 
@@ -29,7 +29,7 @@ The platform must keep these paths separate in student profiles, course publishi
 
 ## Current implementation status
 
-The public identity and the reusable application core are in place. The separate curriculum-path field is implemented for students, groups and courses. Student course, live, assessment, progress and direct-lesson access are filtered server-side by ORDINARY/PIONEER; a null course path is shared between both. Do not enrol real students or publish paid course content until that work is complete.
+The public identity and the reusable application core are in place. The separate curriculum-path field is implemented for students, groups and courses. Student course, live, assessment, progress and direct-lesson access are filtered server-side by ORDINARY/PIONEER; a null course path is shared between both. Do not enrol real students or publish paid course content until the database migration has been applied and access has been validated against the new database.
 
 ## Academic path implementation
 
@@ -42,7 +42,7 @@ The public identity and the reusable application core are in place. The separate
 
 1. Do not change the original PROF HARTI production branch or deployment.
 2. Deploy PROF YOUNES with its own repository, environment variables, database, authentication secret, storage and domain.
-3. Add a distinct curriculum-path model with stable keys `ORDINARY` and `PIONEER`.
+3. Keep the implemented curriculum-path model with stable keys `ORDINARY` and `PIONEER`; generate and apply its database migration before deployment.
 4. Associate students, courses, lives/replays and assessments with the appropriate academic scope.
 5. Enforce path and subscription checks server-side; frontend hiding is not authorization.
 6. Preserve authentication, subscription entitlement, content publishing and server-side grading protections.
