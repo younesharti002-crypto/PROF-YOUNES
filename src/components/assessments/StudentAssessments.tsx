@@ -32,7 +32,8 @@ export function StudentAssessments({ lang }: { lang: "ar" | "fr" }) {
     setLoading(false);
   }, []);
 
-  useEffect(() => { void load(); }, [load]);
+// eslint-disable-next-line react-hooks/set-state-in-effect -- starts an asynchronous fetch; the state update runs after the request resolves.
+    useEffect(() => { void load(); }, [load]);
 
   const selected = data.assessments.find((item) => item.id === selectedId) || null;
   const questions = useMemo(() => data.questions.filter((item) => item.assessmentId === selectedId).sort((a,b) => a.position-b.position), [data.questions, selectedId]);
