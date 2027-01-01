@@ -3,7 +3,7 @@ import { and, eq, gt } from "drizzle-orm";
 import { db } from "@/db";
 import { authSessions, users } from "@/db/schema";
 
-export const SESSION_COOKIE_NAME = "prof_harti_session";
+export const SESSION_COOKIE_NAME = "prof_younes_session";
 export const SESSION_TTL_SECONDS = 60 * 60 * 24 * 7;
 
 function hashSessionToken(token: string): string {
