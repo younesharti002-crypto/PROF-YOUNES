@@ -14,16 +14,17 @@ function errorResponse(status: number, code: string, message: string) {
 function uuid(value: unknown) { return typeof value === "string" && UUID_PATTERN.test(value) ? value : null; }
 
 async function entitledCourseIds(userId: string) {
-  const [profile] = await db.select({ levelId: studentProfiles.levelId, streamId: studentProfiles.streamId }).from(studentProfiles).where(eq(studentProfiles.userId, userId)).limit(1);
+  const [profile] = await db.select({ levelId: studentProfiles.levelId, streamId: studentProfiles.streamId, curriculumPath: studentProfiles.curriculumPath }).from(studentProfiles).where(eq(studentProfiles.userId, userId)).limit(1);
   if (!profile) return { ok: false as const, code: "STUDENT_PROFILE_REQUIRED", courseIds: [] as string[] };
   const access = await getStudentSubscriptionAccess(userId);
   if (access.state !== "ACTIVE" || access.entitledAcademicYearIds.length === 0) {
     return { ok: false as const, code: `SUBSCRIPTION_${access.state === "NONE" ? "REQUIRED" : access.state}`, courseIds: [] as string[] };
   }
   const streamCondition = profile.streamId ? or(isNull(courses.streamId), eq(courses.streamId, profile.streamId)) : isNull(courses.streamId);
+  const curriculumPathCondition = or(isNull(courses.curriculumPath), eq(courses.curriculumPath, profile.curriculumPath));
   const rows = await db.select({ id: courses.id }).from(courses).where(and(
     eq(courses.status, "PUBLISHED"), eq(courses.levelId, profile.levelId),
-    inArray(courses.academicYearId, access.entitledAcademicYearIds), streamCondition,
+    inArray(courses.academicYearId, access.entitledAcademicYearIds), streamCondition, curriculumPathCondition,
   ));
   return { ok: true as const, code: "ACTIVE", courseIds: rows.map((row) => row.id) };
 }
