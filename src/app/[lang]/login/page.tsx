@@ -1,8 +1,6 @@
-import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { LoginForm } from "@/components/auth/LoginForm";
-import { PORTRAIT_SRC } from "@/components/ui/Section";
 import { isLocale } from "@/i18n/config";
 
 export default async function LoginPage({
@@ -29,9 +27,9 @@ export default async function LoginPage({
 
       <div className="relative z-10 mx-auto flex w-full max-w-6xl items-center justify-between gap-4 pb-5">
         <Link href={`/${lang}`} className="flex items-center gap-3">
-          <span className="gold-text text-3xl font-black tracking-[-0.08em]">PH</span>
+          <span className="gold-text text-3xl font-black tracking-[-0.08em]">PY</span>
           <span className="leading-tight">
-            <span className="block text-sm font-bold tracking-[0.12em] text-chalk">PROF HARTI</span>
+            <span className="block text-sm font-bold tracking-[0.12em] text-chalk">PROF YOUNES</span>
             <span className="block text-[9px] font-bold tracking-[0.34em] text-accent">ACADEMY</span>
           </span>
         </Link>
@@ -45,20 +43,15 @@ export default async function LoginPage({
       </div>
 
       <div className="relative z-10 mx-auto grid w-full max-w-6xl overflow-hidden rounded-[2rem] border border-accent/20 bg-[#07111c]/85 shadow-[0_35px_100px_rgba(0,0,0,0.5)] lg:grid-cols-[0.95fr_1.05fr]">
-        <div className="relative hidden min-h-[42rem] overflow-hidden lg:block">
-          <Image
-            src={PORTRAIT_SRC}
-            alt="Prof Harti"
-            fill
-            priority
-            unoptimized
-            sizes="48vw"
-            className="object-cover object-top"
-          />
-          <div className="absolute inset-0 bg-gradient-to-t from-[#050b13] via-[#050b13]/20 to-transparent" />
-          <div className="absolute inset-x-0 bottom-0 p-8 xl:p-10">
-            <div className="inline-flex rounded-full border border-accent/35 bg-[#050b13]/70 px-3 py-1.5 text-xs font-bold text-accent backdrop-blur-xl">
-              PROF HARTI Academy
+        <div className="relative hidden min-h-[42rem] overflow-hidden bg-gradient-to-br from-[#0b1c31] via-[#08111d] to-[#050b13] lg:grid lg:place-content-center">
+          <div aria-hidden="true" className="absolute inset-8 rounded-[2rem] border border-accent/15" />
+          <div aria-hidden="true" className="absolute inset-16 rounded-[2rem] border border-accent/10" />
+          <div className="relative z-10 px-8 xl:px-10">
+            <div className="grid size-28 place-items-center rounded-[2rem] border border-accent/30 bg-accent/[0.08] shadow-[0_20px_60px_rgba(0,0,0,0.3)]">
+              <span className="gold-text text-6xl font-black tracking-[-0.1em]">PY</span>
+            </div>
+            <div className="mt-8 inline-flex rounded-full border border-accent/35 bg-[#050b13]/70 px-3 py-1.5 text-xs font-bold text-accent backdrop-blur-xl">
+              PROF YOUNES Academy
             </div>
             <h1 className="mt-4 max-w-md text-4xl font-black leading-tight text-chalk">{welcome}</h1>
             <p className="mt-3 max-w-md text-sm leading-7 text-chalk-dim">{lead}</p>
@@ -68,7 +61,7 @@ export default async function LoginPage({
         <div className="flex min-h-[36rem] items-center p-5 sm:p-8 lg:p-10 xl:p-14">
           <div className="w-full">
             <div className="mb-7 lg:hidden">
-              <p className="text-xs font-bold uppercase tracking-[0.2em] text-accent">PROF HARTI Academy</p>
+              <p className="text-xs font-bold uppercase tracking-[0.2em] text-accent">PROF YOUNES Academy</p>
               <h1 className="mt-2 text-3xl font-black text-chalk">{welcome}</h1>
               <p className="mt-2 text-sm leading-7 text-chalk-dim">{lead}</p>
             </div>
