@@ -4,17 +4,17 @@ import * as schema from "./schema";
 import { normalizePostgresConnectionString } from "@/lib/db/connection-string";
 
 const globalForDb = globalThis as typeof globalThis & {
-  __profHartiPool?: Pool;
+  __profYounesPool?: Pool;
 };
 
 export const pool =
-  globalForDb.__profHartiPool ??
+  globalForDb.__profYounesPool ??
   new Pool({
     connectionString: normalizePostgresConnectionString(process.env.DATABASE_URL),
   });
 
 if (process.env.NODE_ENV !== "production") {
-  globalForDb.__profHartiPool = pool;
+  globalForDb.__profYounesPool = pool;
 }
 
 export const db = drizzle(pool, { schema });
