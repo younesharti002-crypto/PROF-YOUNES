@@ -460,7 +460,7 @@ export function StudentsAdminClient({ lang }: { lang: "ar" | "fr" }) {
   function downloadTemplate() {
     downloadCsv("prof-younes-import-template.csv", [
       ["fullName", "phone", "level", "stream", "group", "password", "studentCode", "offer"],
-      ["Nom Eleve", "0612345678", data.levels[0]?.name ?? "2BAC", data.streams[0]?.name ?? "PC", data.groups[0]?.name ?? "", "", "", data.offers[0]?.name ?? ""],
+      ["Nom Eleve", "0612345678", data.levels[0]?.name ?? "1AC", data.streams[0]?.name ?? "", data.groups[0]?.name ?? "", "", "", data.offers[0]?.name ?? ""],
     ]);
   }
 
