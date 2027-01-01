@@ -1,0 +1,54 @@
+name: Generate initial PROF YOUNES database migration
+
+on:
+  push:
+    branches:
+      - automation/generate-initial-migration
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: prof-younes-initial-migration
+  cancel-in-progress: false
+
+jobs:
+  generate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      # Drizzle Kit's generate command compares TypeScript schemas and does not connect to PostgreSQL.
+      # This placeholder must never be used by db:migrate, db:push, or the running application.
+      DATABASE_URL: postgresql://schema_generation_only:schema_generation_only@127.0.0.1:5432/schema_generation_only
+    steps:
+      - name: Checkout trigger branch
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci --no-audit --no-fund
+
+      - name: Generate migration from the complete Drizzle schema
+        run: npm run db:generate -- --name=initial_schema
+
+      - name: Open pull request with generated SQL and snapshots
+        uses: peter-evans/create-pull-request@v7
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+          base: main
+          branch: automation/generated-initial-migration
+          delete-branch: false
+          commit-message: "chore(db): generate initial PROF YOUNES schema migration"
+          title: "Database: initial PROF YOUNES schema migration"
+          body: |
+            This PR contains the initial Drizzle migration generated from the current PROF YOUNES schemas.
+
+            Review the SQL and snapshots before merging. The workflow does not connect to or modify any database.
+            Apply the migration only after a separate PROF YOUNES PostgreSQL database has been provisioned and its DATABASE_URL configured in the deployment environment.
