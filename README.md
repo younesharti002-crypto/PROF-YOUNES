@@ -59,4 +59,4 @@ npm run lint
 npm run build
 ```
 
-See `docs/PROF-YOUNES-MIGRATION-PLAN.md` for the staged implementation plan.
+See `docs/PROF-YOUNES-MIGRATION-PLAN.md` for the staged implementation plan and `docs/DEPLOYMENT-CHECKLIST.md` for Neon/Vercel setup.
