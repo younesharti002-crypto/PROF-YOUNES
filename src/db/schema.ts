@@ -23,6 +23,8 @@ export const userStatusEnum = pgEnum("user_status", ["ACTIVE", "DISABLED"]);
 
 export const preferredLanguageEnum = pgEnum("preferred_language", ["ar", "fr"]);
 
+export const curriculumPathEnum = pgEnum("curriculum_path", ["ORDINARY", "PIONEER"]);
+
 export const subscriptionStatusEnum = pgEnum("subscription_status", [
   "PENDING",
   "ACTIVE",
@@ -155,6 +157,7 @@ export const groups = pgTable(
     streamId: uuid("stream_id").references(() => streams.id, {
       onDelete: "restrict",
     }),
+    curriculumPath: curriculumPathEnum("curriculum_path").default("ORDINARY").notNull(),
     active: boolean("active").default(true).notNull(),
     createdAt: timestamp("created_at", { withTimezone: true })
       .defaultNow()
@@ -167,6 +170,7 @@ export const groups = pgTable(
     index("groups_academic_year_idx").on(table.academicYearId),
     index("groups_level_idx").on(table.levelId),
     index("groups_stream_idx").on(table.streamId),
+    index("groups_curriculum_path_idx").on(table.curriculumPath),
     index("groups_active_idx").on(table.active),
     uniqueIndex("groups_scope_name_unique").on(
       table.academicYearId,
@@ -263,6 +267,7 @@ export const studentProfiles = pgTable(
     levelId: uuid("level_id")
       .notNull()
       .references(() => levels.id, { onDelete: "restrict" }),
+    curriculumPath: curriculumPathEnum("curriculum_path").default("ORDINARY").notNull(),
     streamId: uuid("stream_id").references(() => streams.id, {
       onDelete: "restrict",
     }),
@@ -281,6 +286,7 @@ export const studentProfiles = pgTable(
     uniqueIndex("student_profiles_user_unique").on(table.userId),
     uniqueIndex("student_profiles_code_unique").on(table.studentCode),
     index("student_profiles_level_idx").on(table.levelId),
+    index("student_profiles_curriculum_path_idx").on(table.curriculumPath),
     index("student_profiles_stream_idx").on(table.streamId),
     index("student_profiles_primary_group_idx").on(table.primaryGroupId),
   ],
