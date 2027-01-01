@@ -23,7 +23,7 @@ export async function GET(request: NextRequest) {
 
   const userId = authorization.session.user.id;
   const [profile] = await db
-    .select({ levelId: studentProfiles.levelId, streamId: studentProfiles.streamId })
+    .select({ levelId: studentProfiles.levelId, streamId: studentProfiles.streamId, curriculumPath: studentProfiles.curriculumPath })
     .from(studentProfiles)
     .where(eq(studentProfiles.userId, userId))
     .limit(1);
@@ -37,6 +37,7 @@ export async function GET(request: NextRequest) {
   const streamCondition = profile.streamId
     ? or(isNull(courses.streamId), eq(courses.streamId, profile.streamId))
     : isNull(courses.streamId);
+  const curriculumPathCondition = or(isNull(courses.curriculumPath), eq(courses.curriculumPath, profile.curriculumPath));
 
   const courseRows = await db
     .select({ id: courses.id })
@@ -46,6 +47,7 @@ export async function GET(request: NextRequest) {
       eq(courses.levelId, profile.levelId),
       inArray(courses.academicYearId, access.entitledAcademicYearIds),
       streamCondition,
+      curriculumPathCondition,
     ));
 
   const courseIds = courseRows.map((course) => course.id);
