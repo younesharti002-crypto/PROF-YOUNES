@@ -1,0 +1,26 @@
+{
+  "name": "PROF YOUNES Academy",
+  "short_name": "PROF YOUNES",
+  "description": "منصة PROF YOUNES التعليمية لتلاميذ 1AC و2AC و3AC.",
+  "id": "/ar",
+  "start_url": "/ar",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#050b13",
+  "theme_color": "#050b13",
+  "lang": "ar",
+  "dir": "rtl",
+  "icons": [
+    {
+      "src": "/icons/prof-younes.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ],
+  "shortcuts": [
+    { "name": "دخول التلميذ", "short_name": "Login", "url": "/ar/login" },
+    { "name": "الدروس", "short_name": "Cours", "url": "/ar/courses" },
+    { "name": "الاختبارات", "short_name": "Tests", "url": "/ar/assessments" }
+  ]
+}
