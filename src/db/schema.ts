@@ -176,6 +176,7 @@ export const groups = pgTable(
       table.academicYearId,
       table.levelId,
       table.streamId,
+      table.curriculumPath,
       table.name,
     ),
   ],
