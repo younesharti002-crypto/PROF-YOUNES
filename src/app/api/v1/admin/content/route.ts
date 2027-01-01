@@ -185,6 +185,7 @@ export async function POST(request: NextRequest) {
       const academicYearId = uuid(body.academicYearId);
       const levelId = uuid(body.levelId);
       const streamId = optionalUuid(body.streamId);
+      const curriculumPath = body.curriculumPath === "ORDINARY" || body.curriculumPath === "PIONEER" ? body.curriculumPath : body.curriculumPath === "SHARED" ? null : undefined;
       if (
         !title ||
         !slug ||
@@ -192,7 +193,8 @@ export async function POST(request: NextRequest) {
         !subjectId ||
         !academicYearId ||
         !levelId ||
-        streamId === undefined
+        streamId === undefined ||
+        curriculumPath === undefined
       ) {
         return errorResponse(400, "INVALID_COURSE", "Course title, slug and academic scope are required.");
       }
@@ -206,6 +208,7 @@ export async function POST(request: NextRequest) {
           academicYearId,
           levelId,
           streamId,
+          curriculumPath,
           createdByUserId: userId,
         })
         .returning();
