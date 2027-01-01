@@ -197,7 +197,8 @@ export function StudentsAdminClient({ lang }: { lang: "ar" | "fr" }) {
     }
   }, []);
 
-  useEffect(() => { void refresh(); }, [refresh]);
+// eslint-disable-next-line react-hooks/set-state-in-effect -- starts an asynchronous fetch; the state update runs after the request resolves.
+    useEffect(() => { void refresh(); }, [refresh]);
 
   const names = useMemo(() => ({
     level: new Map(data.levels.map((row) => [row.id, row.name])),
