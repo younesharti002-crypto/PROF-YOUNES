@@ -1,6 +1,6 @@
 "use client";
 
-import { FormEvent, useState } from "react";
+import { FormEvent, use, useState } from "react";
 
 export default function InitialSetupPage({ params }: { params: Promise<{ lang: string }> }) {
   const [password, setPassword] = useState("");
@@ -8,14 +8,8 @@ export default function InitialSetupPage({ params }: { params: Promise<{ lang: s
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [done, setDone] = useState(false);
-  const [locale, setLocale] = useState<"ar" | "fr">("ar");
-
-  // Resolve the route locale without reading browser globals during render.
-  useState(() => {
-    void params.then(({ lang }) => setLocale(lang === "fr" ? "fr" : "ar"));
-  });
-
-  const ar = locale === "ar";
+  const { lang } = use(params);
+  const ar = lang !== "fr";
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setError("");
