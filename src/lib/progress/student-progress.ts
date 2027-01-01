@@ -20,7 +20,7 @@ const EMPTY_PROGRESS: StudentProgressSummary = {
 
 export async function getStudentProgressSummary(studentId: string): Promise<StudentProgressSummary> {
   const [profile] = await db
-    .select({ levelId: studentProfiles.levelId, streamId: studentProfiles.streamId })
+    .select({ levelId: studentProfiles.levelId, streamId: studentProfiles.streamId, curriculumPath: studentProfiles.curriculumPath })
     .from(studentProfiles)
     .where(eq(studentProfiles.userId, studentId))
     .limit(1);
@@ -35,6 +35,7 @@ export async function getStudentProgressSummary(studentId: string): Promise<Stud
   const streamCondition = profile.streamId
     ? or(isNull(courses.streamId), eq(courses.streamId, profile.streamId))
     : isNull(courses.streamId);
+  const curriculumPathCondition = or(isNull(courses.curriculumPath), eq(courses.curriculumPath, profile.curriculumPath));
 
   const courseRows = await db
     .select({ id: courses.id })
@@ -45,6 +46,7 @@ export async function getStudentProgressSummary(studentId: string): Promise<Stud
         eq(courses.levelId, profile.levelId),
         inArray(courses.academicYearId, access.entitledAcademicYearIds),
         streamCondition,
+        curriculumPathCondition,
       ),
     );
 
