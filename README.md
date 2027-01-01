@@ -29,7 +29,14 @@ The platform must keep these paths separate in student profiles, course publishi
 
 ## Current implementation status
 
-The public identity and the reusable application core are in place. The distinct curriculum-path field and server-side separation between ORDINARY and PIONEER are still pending and are a release blocker. Do not enrol real students or publish paid course content until that work is complete.
+The public identity and the reusable application core are in place. The separate curriculum-path field is implemented for students, groups and courses. Student course, live, assessment, progress and direct-lesson access are filtered server-side by ORDINARY/PIONEER; a null course path is shared between both. Do not enrol real students or publish paid course content until that work is complete.
+
+## Academic path implementation
+
+- Student profiles and groups require an explicit path: `ORDINARY` or `PIONEER`.
+- Courses require `ORDINARY`, `PIONEER`, or `SHARED` (stored as `NULL`).
+- Group names are unique within the academic year, level, stream and curriculum path.
+- Student-facing APIs and direct lesson routes check path server-side. Shared courses are intentionally visible in both paths.
 
 ## Critical separation rules
 
