@@ -111,8 +111,8 @@ export function ContentStudio({ lang }: { lang: "ar" | "fr" }) {
           <form onSubmit={createCourse} className={`${panel} p-6`}>
             <div className="flex items-center justify-between gap-3"><div><p className="text-[10px] font-black tracking-[0.18em] text-accent">01 · COURSE</p><h2 className="mt-2 text-xl font-black">{ar ? "إنشاء كورس" : "Créer un cours"}</h2></div><span className="grid size-11 place-items-center rounded-2xl border border-accent/20 bg-accent/10 text-xl text-accent">＋</span></div>
             <div className="mt-5 grid gap-3 sm:grid-cols-2">
-              <Field name="title" placeholder={ar ? "مثال: الفيزياء 2BAC" : "Ex: Physique 2BAC"} required />
-              <Field name="slug" placeholder="physique-2bac" required ltr />
+              <Field name="title" placeholder={ar ? "مثال: الرياضيات 1AC" : "Ex: Mathématiques 1AC"} required />
+              <Field name="slug" placeholder="mathematiques-1ac" required ltr />
               <Select name="subjectId" label={ar ? "المادة" : "Matière"} rows={data.subjects} required />
               <Select name="academicYearId" label={ar ? "السنة الدراسية" : "Année"} rows={data.academicYears} required />
               <Select name="levelId" label={ar ? "المستوى" : "Niveau"} rows={data.levels} required />
