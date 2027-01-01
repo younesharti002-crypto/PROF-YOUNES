@@ -77,7 +77,8 @@ export function StudentCourses({ lang }: { lang: "ar" | "fr" }) {
     setLoading(false);
   }, []);
 
-  useEffect(() => { void load(); }, [load]);
+// eslint-disable-next-line react-hooks/set-state-in-effect -- starts an asynchronous fetch; the state update runs after the request resolves.
+    useEffect(() => { void load(); }, [load]);
 
   const activeCourse = data.courses.find((course) => course.id === activeCourseId);
   const chapters = useMemo(() => data.chapters.filter((chapter) => chapter.courseId === activeCourseId), [data.chapters, activeCourseId]);
