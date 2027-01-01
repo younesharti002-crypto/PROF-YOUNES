@@ -2,7 +2,7 @@
 
 **PROF YOUNES Academy** is a bilingual Arabic/French educational platform for Moroccan middle-school students in **1AC, 2AC and 3AC**.
 
-This repository branch is a separate adaptation of the PROF HARTI platform core. The PROF HARTI `main` branch remains untouched.
+This is the independent PROF YOUNES repository. It reuses selected platform modules from the PROF HARTI codebase; the original PROF HARTI repository and its production branch remain untouched.
 
 ## Target learning paths
 
@@ -17,7 +17,7 @@ The platform must keep these paths separate in student profiles, course publishi
 - Public landing page now presents both learning paths and 1AC–3AC.
 - Official social links are maintained in `src/config/teacher.ts`.
 - A temporary PROF YOUNES icon/wordmark is provided; the approved teacher portrait should replace the placeholder when supplied.
-- Student authentication, roles, subscriptions, content workflow, lives, assessments and progress are inherited from the tested platform core but must be validated with a separate database before deployment.
+- Student authentication, roles, subscriptions, content workflow, lives, assessments and progress have been imported; the PROF YOUNES instance still requires its own database and full CI validation.
 
 ## Technical stack
 
@@ -26,6 +26,10 @@ The platform must keep these paths separate in student profiles, course publishi
 - PostgreSQL / Drizzle ORM
 - Node.js 24
 - Vercel-compatible deployment
+
+## Current implementation status
+
+The public identity and the reusable application core are in place. The distinct curriculum-path field and server-side separation between ORDINARY and PIONEER are still pending and are a release blocker. Do not enrol real students or publish paid course content until that work is complete.
 
 ## Critical separation rules
 
