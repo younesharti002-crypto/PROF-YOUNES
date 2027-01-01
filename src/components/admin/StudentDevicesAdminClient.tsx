@@ -59,7 +59,8 @@ export function StudentDevicesAdminClient({ lang }: { lang: "ar" | "fr" }) {
     }
   }, []);
 
-  useEffect(() => { void refresh(); }, [refresh]);
+// eslint-disable-next-line react-hooks/set-state-in-effect -- starts an asynchronous fetch; the state update runs after the request resolves.
+    useEffect(() => { void refresh(); }, [refresh]);
 
   const filtered = useMemo(() => {
     const needle = query.trim().toLowerCase();
