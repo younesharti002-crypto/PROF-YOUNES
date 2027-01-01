@@ -29,7 +29,8 @@ export function LiveStudio({ lang }: { lang: "ar" | "fr" }) {
     setLoading(false);
   }, []);
 
-  useEffect(() => { void load(); }, [load]);
+// eslint-disable-next-line react-hooks/set-state-in-effect -- starts an asynchronous fetch; the state update runs after the request resolves.
+    useEffect(() => { void load(); }, [load]);
 
   const selectedCourse = data.courses.find((course) => course.id === courseId);
   const sessions = useMemo(() => data.sessions.filter((session) => !courseId || session.courseId === courseId), [data.sessions, courseId]);
