@@ -183,7 +183,7 @@ export async function POST(request: NextRequest) {
     const academicYearId = uuid(body.academicYearId);
     const levelId = uuid(body.levelId);
     const streamId = optionalUuid(body.streamId);
-    const curriculumPath = body.curriculumPath === "PIONEER" ? "PIONEER" : body.curriculumPath === undefined || body.curriculumPath === "ORDINARY" ? "ORDINARY" : null;
+    const curriculumPath: "ORDINARY" | "PIONEER" | null = body.curriculumPath === "PIONEER" ? "PIONEER" : body.curriculumPath === undefined || body.curriculumPath === "ORDINARY" ? "ORDINARY" : null;
     if (!name || !academicYearId || !levelId || streamId === undefined || !curriculumPath) {
       return errorResponse(400, "INVALID_GROUP", "Group name, academic year and level are required.");
     }
