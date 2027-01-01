@@ -12,6 +12,7 @@ export async function assignStudentPrimaryGroup(
       id: studentProfiles.id,
       levelId: studentProfiles.levelId,
       streamId: studentProfiles.streamId,
+      curriculumPath: studentProfiles.curriculumPath,
     })
     .from(studentProfiles)
     .where(eq(studentProfiles.id, studentProfileId))
@@ -35,6 +36,7 @@ export async function assignStudentPrimaryGroup(
       id: groups.id,
       levelId: groups.levelId,
       streamId: groups.streamId,
+      curriculumPath: groups.curriculumPath,
       active: groups.active,
     })
     .from(groups)
