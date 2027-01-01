@@ -278,7 +278,7 @@ export async function POST(request: NextRequest) {
   const phone = typeof body.phone === "string" ? normalizeMoroccanPhone(body.phone) : null;
   const password = typeof body.password === "string" ? body.password : "";
   const levelId = uuid(body.levelId);
-  const curriculumPath = body.curriculumPath === "PIONEER" ? "PIONEER" : body.curriculumPath === undefined || body.curriculumPath === "ORDINARY" ? "ORDINARY" : null;
+  const curriculumPath = body.curriculumPath === "PIONEER" || body.curriculumPath === "ORDINARY" ? body.curriculumPath : null;
   const streamId = optionalUuid(body.streamId);
   const primaryGroupId = optionalUuid(body.primaryGroupId);
   const preferredLanguage = body.preferredLanguage === "fr" ? "fr" : "ar";
