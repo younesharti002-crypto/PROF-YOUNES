@@ -25,7 +25,7 @@ export default async function LessonPage({
   if (!session || session.user.role !== "STUDENT") redirect(`/${lang}/login`);
 
   const [profile] = await db
-    .select({ levelId: studentProfiles.levelId, streamId: studentProfiles.streamId })
+    .select({ levelId: studentProfiles.levelId, streamId: studentProfiles.streamId, curriculumPath: studentProfiles.curriculumPath })
     .from(studentProfiles)
     .where(eq(studentProfiles.userId, session.user.id))
     .limit(1);
@@ -40,6 +40,7 @@ export default async function LessonPage({
   const streamCondition = profile.streamId
     ? or(isNull(courses.streamId), eq(courses.streamId, profile.streamId))
     : isNull(courses.streamId);
+  const curriculumPathCondition = or(isNull(courses.curriculumPath), eq(courses.curriculumPath, profile.curriculumPath));
 
   const [row] = await db
     .select({
@@ -68,6 +69,7 @@ export default async function LessonPage({
         eq(lessons.status, "PUBLISHED"),
         eq(courses.levelId, profile.levelId),
         streamCondition,
+        curriculumPathCondition,
       ),
     )
     .limit(1);
