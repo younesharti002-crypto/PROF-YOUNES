@@ -52,7 +52,7 @@ export async function PATCH(
     if (code === "STUDENT_PROFILE_NOT_FOUND" || code === "GROUP_NOT_FOUND") {
       return errorResponse(404, code, code === "GROUP_NOT_FOUND" ? "Group not found." : "Student profile not found.");
     }
-    if (["GROUP_INACTIVE", "LEVEL_MISMATCH", "STREAM_MISMATCH"].includes(code)) {
+    if (["GROUP_INACTIVE", "LEVEL_MISMATCH", "STREAM_MISMATCH", "CURRICULUM_PATH_MISMATCH"].includes(code)) {
       return errorResponse(409, code, "The selected group is not compatible with this student profile.");
     }
     console.error("admin.student.group.failed", { code });
