@@ -201,6 +201,7 @@ export async function GET(request: NextRequest) {
         and c.level_id = sp.level_id
         and c.status = 'PUBLISHED'
         and (c.stream_id is null or c.stream_id = sp.stream_id)
+        and (c.curriculum_path is null or c.curriculum_path = sp.curriculum_path)
        join chapters ch on ch.course_id = c.id and ch.status = 'PUBLISHED'
        join lessons l on l.chapter_id = ch.id and l.status = 'PUBLISHED'
        left join lesson_progress lp on lp.student_id = sp.user_id and lp.lesson_id = l.id
