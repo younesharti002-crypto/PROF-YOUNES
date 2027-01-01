@@ -5,9 +5,9 @@ import { FormEvent, useCallback, useEffect, useMemo, useState } from "react";
 type AcademicYear = { id: string; name: string; startsAt: string; endsAt: string; active: boolean };
 type Level = { id: string; name: string };
 type Stream = { id: string; name: string; levelId: string };
-type Group = { id: string; name: string; academicYearId: string; levelId: string; streamId: string | null; active: boolean };
+type Group = { id: string; name: string; academicYearId: string; levelId: string; streamId: string | null; curriculumPath: "ORDINARY" | "PIONEER"; active: boolean };
 type Subject = { id: string; name: string; slug: string; active: boolean };
-type Student = { id: string; fullName: string; studentCode: string; levelId: string; streamId: string | null; primaryGroupId: string | null };
+type Student = { id: string; fullName: string; studentCode: string; levelId: string; streamId: string | null; curriculumPath: "ORDINARY" | "PIONEER"; primaryGroupId: string | null };
 
 type Snapshot = {
   academicYears: AcademicYear[];
@@ -118,7 +118,7 @@ export function AcademicAdminClient({ lang }: { lang: "ar" | "fr" }) {
   async function submitGroup(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const fd = new FormData(event.currentTarget);
-    await mutate({ action: "create", entity: "group", name: fd.get("name"), academicYearId: fd.get("academicYearId"), levelId: fd.get("levelId"), streamId: fd.get("streamId") || null, active: true });
+    await mutate({ action: "create", entity: "group", name: fd.get("name"), academicYearId: fd.get("academicYearId"), levelId: fd.get("levelId"), streamId: fd.get("streamId") || null, curriculumPath: fd.get("curriculumPath"), active: true });
     event.currentTarget.reset();
   }
 
@@ -181,17 +181,17 @@ export function AcademicAdminClient({ lang }: { lang: "ar" | "fr" }) {
             </Section>
 
             <Section title={rtl ? "المجموعات" : "Groupes"} wide>
-              <form onSubmit={submitGroup} className="grid gap-3 md:grid-cols-4"><input required name="name" placeholder="2BAC-PC-A" className={inputClass} /><select required name="academicYearId" className={inputClass}><option value="">{rtl ? "السنة" : "Année"}</option>{data.academicYears.map((r) => <option key={r.id} value={r.id}>{r.name}</option>)}</select><select required name="levelId" className={inputClass}><option value="">{rtl ? "المستوى" : "Niveau"}</option>{data.levels.map((r) => <option key={r.id} value={r.id}>{r.name}</option>)}</select><select name="streamId" className={inputClass}><option value="">{rtl ? "بدون شعبة" : "Sans filière"}</option>{data.streams.map((r) => <option key={r.id} value={r.id}>{r.name}</option>)}</select><button disabled={busy} className={`${buttonClass} md:col-span-4`}>{rtl ? "إنشاء المجموعة" : "Créer le groupe"}</button></form>
-              <Rows rows={data.groups} render={(row) => <Row key={row.id} title={row.name} meta={[names.year.get(row.academicYearId), names.level.get(row.levelId), row.streamId ? names.stream.get(row.streamId) : null].filter(Boolean).join(" · ")} onEdit={() => void rename("group", row as unknown as Record<string, unknown>)} onDelete={() => void remove("group", row.id)} rtl={rtl} />} />
+              <form onSubmit={submitGroup} className="grid gap-3 md:grid-cols-5"><input required name="name" placeholder="1AC-A" className={inputClass} /><select required name="academicYearId" className={inputClass}><option value="">{rtl ? "السنة" : "Année"}</option>{data.academicYears.map((r) => <option key={r.id} value={r.id}>{r.name}</option>)}</select><select required name="levelId" className={inputClass}><option value="">{rtl ? "المستوى" : "Niveau"}</option>{data.levels.map((r) => <option key={r.id} value={r.id}>{r.name}</option>)}</select><select required name="curriculumPath" className={inputClass}><option value="ORDINARY">{rtl ? "المدرسة العادية" : "Ordinaire"}</option><option value="PIONEER">{rtl ? "مدارس الريادة" : "Écoles Pionnières"}</option></select><select name="streamId" className={inputClass}><option value="">{rtl ? "بدون شعبة" : "Sans filière"}</option>{data.streams.map((r) => <option key={r.id} value={r.id}>{r.name}</option>)}</select><button disabled={busy} className={`${buttonClass} md:col-span-5`}>{rtl ? "إنشاء المجموعة" : "Créer le groupe"}</button></form>
+              <Rows rows={data.groups} render={(row) => <Row key={row.id} title={row.name} meta={[row.curriculumPath === "PIONEER" ? (rtl ? "مدارس الريادة" : "Écoles Pionnières") : (rtl ? "المدرسة العادية" : "Ordinaire"), names.year.get(row.academicYearId), names.level.get(row.levelId), row.streamId ? names.stream.get(row.streamId) : null].filter(Boolean).join(" · ")} onEdit={() => void rename("group", row as unknown as Record<string, unknown>)} onDelete={() => void remove("group", row.id)} rtl={rtl} />} />
             </Section>
 
             <Section title={rtl ? "تعيين الطلاب للمجموعات" : "Affectation des élèves"} wide>
               {data.students.length === 0 ? <p className="text-sm text-white/50">{rtl ? "لا توجد Student Profiles بعد. تظهر هنا تلقائياً عند إنشائها." : "Aucun profil élève pour le moment. Ils apparaîtront ici automatiquement."}</p> : (
                 <div className="space-y-3">{data.students.map((student) => (
                   <div key={student.id} className="grid items-center gap-3 rounded-2xl border border-white/10 bg-black/10 p-3 md:grid-cols-[1.3fr_.7fr_1fr]">
-                    <div><p className="font-bold">{student.fullName}</p><p className="text-xs text-white/45">{student.studentCode} · {names.level.get(student.levelId)}{student.streamId ? ` · ${names.stream.get(student.streamId)}` : ""}</p></div>
+                    <div><p className="font-bold">{student.fullName}</p><p className="text-xs text-white/45">{student.studentCode} · {names.level.get(student.levelId)} · {student.curriculumPath === "PIONEER" ? (rtl ? "الريادة" : "Pioneer") : (rtl ? "العادية" : "Ordinaire")}{student.streamId ? ` · ${names.stream.get(student.streamId)}` : ""}</p></div>
                     <span className="text-sm text-white/60">{student.primaryGroupId ? names.group.get(student.primaryGroupId) : (rtl ? "بدون مجموعة" : "Sans groupe")}</span>
-                    <select disabled={busy} value={student.primaryGroupId ?? ""} onChange={(e) => void assignGroup(student.id, e.target.value)} className={inputClass}><option value="">{rtl ? "إلغاء التعيين" : "Retirer l’affectation"}</option>{data.groups.filter((g) => g.active && g.levelId === student.levelId && (g.streamId === null || g.streamId === student.streamId)).map((g) => <option key={g.id} value={g.id}>{g.name}</option>)}</select>
+                    <select disabled={busy} value={student.primaryGroupId ?? ""} onChange={(e) => void assignGroup(student.id, e.target.value)} className={inputClass}><option value="">{rtl ? "إلغاء التعيين" : "Retirer l’affectation"}</option>{data.groups.filter((g) => g.active && g.levelId === student.levelId && g.curriculumPath === student.curriculumPath && (g.streamId === null || g.streamId === student.streamId)).map((g) => <option key={g.id} value={g.id}>{g.name}</option>)}</select>
                   </div>
                 ))}</div>
               )}
