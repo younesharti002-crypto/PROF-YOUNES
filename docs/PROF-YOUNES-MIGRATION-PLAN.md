@@ -2,7 +2,8 @@
 
 ## Source baseline
 - Master repository: younesharti002-crypto/PROF-HARTI
-- Development branch: prof-younes/adaptation-v1
+- Intermediate adaptation branch: `PROF-HARTI:prof-younes/adaptation-v1`
+- Destination repository: `younesharti002-crypto/PROF-YOUNES` (`main`)
 - Starting point: current main at ed1ee2a233553dfa54363e50765ecdadce6af825
 - The starter ZIP contains specifications and a repository pointer, not the complete source tree.
 - The PROF HARTI main branch and production deployment must remain unchanged.
@@ -23,18 +24,19 @@
 - [x] Present the two learning paths separately on the public landing page.
 - [x] Update PWA manifest and package name.
 - [x] Use a temporary brand placeholder until approved PROF YOUNES artwork is available.
-- [ ] Run CI, typecheck, lint and production build.
+- [x] Run CI, typecheck, lint and production build (latest CI: success).
 
 ## Phase 2 — academic model
 The schema now has a dedicated curriculum-path enum used by student profiles and groups; courses use a nullable path where null explicitly means shared.
 
 Required design:
-- Add a curriculum-path entity with stable keys ORDINARY and PIONEER.
-- Associate a student profile with exactly one path.
-- Associate courses and educational content with a path or an explicitly shared scope.
-- Preserve stream for genuine streams/branches; do not overload it with school-system labels.
-- Update academic administration, student profile creation, course authoring, student access queries, live/replay visibility and assessment scope.
-- Add a migration and tests for cross-path isolation.
+- [x] Add a curriculum-path enum with stable keys `ORDINARY` and `PIONEER`.
+- [x] Associate each student profile and group with an explicit path.
+- [x] Associate courses with `ORDINARY`, `PIONEER`, or `SHARED` (database `NULL`).
+- [x] Preserve `stream` for genuine streams/branches; do not overload it with school-system labels.
+- [x] Update admin management, student profile creation, course authoring, student courses, live, assessment, progress and direct lesson access with server-side path checks.
+- [x] Add regression tests for cross-path group isolation.
+- [ ] Generate and apply the curriculum-path database migration to the separate PROF YOUNES database.
 
 ## Phase 3 — academic catalog and content
 - Confirm official subjects for 1AC, 2AC and 3AC separately for both paths.
@@ -61,11 +63,12 @@ Required design:
 - Student-generated codes use the YOUNES prefix.
 - Student credential messages use the active deployment origin instead of the PROF HARTI domain.
 - The inherited portrait extraction prebuild hook has been removed; no PROF HARTI portrait is reused.
-- The curriculum-path schema and end-to-end academic isolation are not implemented yet; they remain a release blocker.
+- Curriculum-path schema and server-side separation are implemented and the latest GitHub CI passed.
+- The database migration is not yet applied because no PROF YOUNES production database has been connected.
 
 
 ## Latest validation notes
 
-- `test:qa`, TypeScript, ESLint and production build passed on the curriculum-path implementation commit `d40275ce11d5d7b7412fa6159cc2690466904634`.
-- Subsequent updates make `DATABASE_URL` mandatory in the Drizzle config and include all three schema files (core, content and assessments); the latest CI is being rerun for these final adjustments.
+- Latest CI run `53162110028` completed successfully on commit `fe135dca1c9a90afcfcd5a914be8897ef990a6cb`: regression tests, TypeScript, ESLint and production build all passed.
+- Drizzle config reads `DATABASE_URL` from the environment and includes core, content and assessment schemas.
 - No production database has been connected, no migration has been applied to a live database, and no Vercel deployment has been created.
