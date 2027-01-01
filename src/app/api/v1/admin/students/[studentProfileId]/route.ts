@@ -49,6 +49,7 @@ async function loadStudent(studentProfileId: string) {
       preferredLanguage: users.preferredLanguage,
       levelId: studentProfiles.levelId,
       streamId: studentProfiles.streamId,
+      curriculumPath: studentProfiles.curriculumPath,
       primaryGroupId: studentProfiles.primaryGroupId,
       studentCode: studentProfiles.studentCode,
     })
@@ -63,6 +64,7 @@ async function validateAcademicScope(
   levelId: string,
   streamId: string | null,
   primaryGroupId: string | null,
+  curriculumPath: "ORDINARY" | "PIONEER",
 ) {
   const [level] = await db.select({ id: levels.id }).from(levels).where(eq(levels.id, levelId)).limit(1);
   if (!level) return false;
@@ -78,11 +80,11 @@ async function validateAcademicScope(
 
   if (primaryGroupId) {
     const [group] = await db
-      .select({ levelId: groups.levelId, streamId: groups.streamId, active: groups.active })
+      .select({ levelId: groups.levelId, streamId: groups.streamId, curriculumPath: groups.curriculumPath, active: groups.active })
       .from(groups)
       .where(eq(groups.id, primaryGroupId))
       .limit(1);
-    if (!group || !validateGroupAssignment({ levelId, streamId }, group).ok) return false;
+    if (!group || !validateGroupAssignment({ levelId, streamId, curriculumPath }, group).ok) return false;
   }
 
   return true;
@@ -123,6 +125,8 @@ export async function PATCH(
       ? normalizeMoroccanPhone(body.phone)
       : null;
   const levelId = body.levelId === undefined ? current.levelId : uuid(body.levelId);
+  const rawPath = body.curriculumPath === undefined ? current.curriculumPath : body.curriculumPath;
+  const curriculumPath = rawPath === "PIONEER" || rawPath === "ORDINARY" ? rawPath : null;
   const parsedStreamId = optionalUuid(body.streamId);
   const parsedGroupId = optionalUuid(body.primaryGroupId);
   const streamId = body.streamId === undefined ? current.streamId : parsedStreamId;
@@ -132,13 +136,13 @@ export async function PATCH(
   const preferredLanguage = body.preferredLanguage === undefined ? current.preferredLanguage : body.preferredLanguage;
 
   if (
-    !fullName || !phone || !levelId || streamId === undefined || primaryGroupId === undefined || !studentCode ||
+    !fullName || !phone || !levelId || !curriculumPath || streamId === undefined || primaryGroupId === undefined || !studentCode ||
     !["ACTIVE", "DISABLED"].includes(String(status)) || !["ar", "fr"].includes(String(preferredLanguage))
   ) {
     return errorResponse(400, "INVALID_STUDENT", "One or more student fields are invalid.");
   }
 
-  if (!(await validateAcademicScope(levelId, streamId, primaryGroupId))) {
+  if (!(await validateAcademicScope(levelId, streamId, primaryGroupId, curriculumPath))) {
     return errorResponse(400, "ACADEMIC_SCOPE_MISMATCH", "Level, stream and group are not compatible.");
   }
 
@@ -157,7 +161,7 @@ export async function PATCH(
 
       await tx
         .update(studentProfiles)
-        .set({ levelId, streamId, primaryGroupId, studentCode, updatedAt: new Date() })
+        .set({ levelId, streamId, curriculumPath, primaryGroupId, studentCode, updatedAt: new Date() })
         .where(eq(studentProfiles.id, studentProfileId));
 
       if (status === "DISABLED") {
