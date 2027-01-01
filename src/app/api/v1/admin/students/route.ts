@@ -60,6 +60,7 @@ async function validateAcademicScope(
   levelId: string,
   streamId: string | null,
   primaryGroupId: string | null,
+  curriculumPath: "ORDINARY" | "PIONEER",
 ) {
   const [level] = await db
     .select({ id: levels.id })
@@ -85,6 +86,7 @@ async function validateAcademicScope(
         id: groups.id,
         levelId: groups.levelId,
         streamId: groups.streamId,
+        curriculumPath: groups.curriculumPath,
         active: groups.active,
       })
       .from(groups)
@@ -92,8 +94,8 @@ async function validateAcademicScope(
       .limit(1);
     if (!group) return { ok: false as const, code: "GROUP_NOT_FOUND" };
     const validation = validateGroupAssignment(
-      { levelId, streamId },
-      { levelId: group.levelId, streamId: group.streamId, active: group.active },
+      { levelId, streamId, curriculumPath },
+      { levelId: group.levelId, streamId: group.streamId, curriculumPath: group.curriculumPath, active: group.active },
     );
     if (!validation.ok) return { ok: false as const, code: validation.reason };
   }
@@ -127,6 +129,7 @@ export async function GET(request: NextRequest) {
         studentCode: studentProfiles.studentCode,
         levelId: studentProfiles.levelId,
         streamId: studentProfiles.streamId,
+        curriculumPath: studentProfiles.curriculumPath,
         primaryGroupId: studentProfiles.primaryGroupId,
       })
       .from(studentProfiles)
@@ -274,6 +277,7 @@ export async function POST(request: NextRequest) {
   const phone = typeof body.phone === "string" ? normalizeMoroccanPhone(body.phone) : null;
   const password = typeof body.password === "string" ? body.password : "";
   const levelId = uuid(body.levelId);
+  const curriculumPath = body.curriculumPath === "PIONEER" ? "PIONEER" : body.curriculumPath === undefined || body.curriculumPath === "ORDINARY" ? "ORDINARY" : null;
   const streamId = optionalUuid(body.streamId);
   const primaryGroupId = optionalUuid(body.primaryGroupId);
   const preferredLanguage = body.preferredLanguage === "fr" ? "fr" : "ar";
@@ -282,7 +286,7 @@ export async function POST(request: NextRequest) {
   const offerId = optionalUuid(body.offerId);
   const subscriptionStatus = body.subscriptionStatus ?? "ACTIVE";
 
-  if (!fullName || !phone || password.length < 8 || password.length > 128 || !levelId) {
+  if (!fullName || !phone || password.length < 8 || password.length > 128 || !levelId || !curriculumPath) {
     return errorResponse(
       400,
       "INVALID_STUDENT",
@@ -296,7 +300,7 @@ export async function POST(request: NextRequest) {
     return errorResponse(400, "INVALID_SUBSCRIPTION_STATUS", "Unsupported subscription status.");
   }
 
-  const scope = await validateAcademicScope(levelId, streamId, primaryGroupId);
+  const scope = await validateAcademicScope(levelId, streamId, primaryGroupId, curriculumPath);
   if (!scope.ok) {
     return errorResponse(400, scope.code, "The selected level, stream or group is not compatible.");
   }
@@ -329,6 +333,7 @@ export async function POST(request: NextRequest) {
           userId: user.id,
           levelId,
           streamId,
+          curriculumPath,
           primaryGroupId,
           studentCode,
         })
