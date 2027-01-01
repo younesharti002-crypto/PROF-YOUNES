@@ -7,8 +7,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: write
-  pull-requests: write
+  contents: read
 
 concurrency:
   group: prof-younes-initial-migration
@@ -38,17 +37,13 @@ jobs:
       - name: Generate migration from the complete Drizzle schema
         run: npm run db:generate -- --name=initial_schema
 
-      - name: Open pull request with generated SQL and snapshots
-        uses: peter-evans/create-pull-request@v7
+      - name: Upload generated migration and snapshots
+        uses: actions/upload-artifact@v4
         with:
-          token: ${{ secrets.GITHUB_TOKEN }}
-          base: main
-          branch: automation/generated-initial-migration
-          delete-branch: false
-          commit-message: "chore(db): generate initial PROF YOUNES schema migration"
-          title: "Database: initial PROF YOUNES schema migration"
-          body: |
-            This PR contains the initial Drizzle migration generated from the current PROF YOUNES schemas.
-
-            Review the SQL and snapshots before merging. The workflow does not connect to or modify any database.
-            Apply the migration only after a separate PROF YOUNES PostgreSQL database has been provisioned and its DATABASE_URL configured in the deployment environment.
+          name: prof-younes-initial-drizzle-migration
+          path: |
+            drizzle/0000_*.sql
+            drizzle/meta/0000_snapshot.json
+            drizzle/meta/_journal.json
+          if-no-files-found: error
+          retention-days: 14
