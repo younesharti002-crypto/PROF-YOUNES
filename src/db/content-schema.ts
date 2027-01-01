@@ -13,6 +13,7 @@ import {
 import { sql } from "drizzle-orm";
 import {
   academicYears,
+  curriculumPathEnum,
   levels,
   streams,
   subjects,
@@ -44,6 +45,7 @@ export const courses = pgTable(
     streamId: uuid("stream_id").references(() => streams.id, {
       onDelete: "restrict",
     }),
+    curriculumPath: curriculumPathEnum("curriculum_path"),
     createdByUserId: uuid("created_by_user_id")
       .notNull()
       .references(() => users.id, { onDelete: "restrict" }),
@@ -59,6 +61,7 @@ export const courses = pgTable(
   (table) => [
     uniqueIndex("courses_slug_unique").on(table.slug),
     index("courses_subject_idx").on(table.subjectId),
+    index("courses_curriculum_path_idx").on(table.curriculumPath),
     index("courses_scope_idx").on(
       table.academicYearId,
       table.levelId,
