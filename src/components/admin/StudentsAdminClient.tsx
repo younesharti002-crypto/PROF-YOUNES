@@ -2,9 +2,10 @@
 
 import { FormEvent, ReactNode, useCallback, useEffect, useMemo, useRef, useState } from "react";
 
+type CurriculumPath = "ORDINARY" | "PIONEER";
 type Level = { id: string; name: string };
 type Stream = { id: string; name: string; levelId: string };
-type Group = { id: string; name: string; levelId: string; streamId: string | null; active: boolean };
+type Group = { id: string; name: string; levelId: string; streamId: string | null; curriculumPath: CurriculumPath; active: boolean };
 type Offer = { id: string; name: string; academicYearId: string | null; active: boolean };
 type Subscription = {
   id: string;
@@ -33,6 +34,7 @@ type Student = {
   studentCode: string;
   levelId: string;
   streamId: string | null;
+  curriculumPath: CurriculumPath;
   primaryGroupId: string | null;
   currentSubscription: Subscription | null;
   subscriptions: Subscription[];
@@ -47,6 +49,7 @@ type FormState = {
   studentCode: string;
   levelId: string;
   streamId: string;
+  curriculumPath: CurriculumPath;
   primaryGroupId: string;
   preferredLanguage: "ar" | "fr";
   offerId: string;
@@ -62,6 +65,7 @@ const EMPTY_FORM: FormState = {
   studentCode: "",
   levelId: "",
   streamId: "",
+  curriculumPath: "ORDINARY",
   primaryGroupId: "",
   preferredLanguage: "ar",
   offerId: "",
@@ -169,6 +173,7 @@ export function StudentsAdminClient({ lang }: { lang: "ar" | "fr" }) {
   const [message, setMessage] = useState("");
   const [query, setQuery] = useState("");
   const [levelFilter, setLevelFilter] = useState("");
+  const [curriculumPathFilter, setCurriculumPathFilter] = useState("");
   const [statusFilter, setStatusFilter] = useState("");
   const [subscriptionFilter, setSubscriptionFilter] = useState("");
   const [form, setForm] = useState<FormState>(EMPTY_FORM);
@@ -211,8 +216,8 @@ export function StudentsAdminClient({ lang }: { lang: "ar" | "fr" }) {
     [data.streams, form.levelId],
   );
   const visibleGroups = useMemo(
-    () => data.groups.filter((row) => row.active && (!form.levelId || row.levelId === form.levelId) && (row.streamId === null || row.streamId === (form.streamId || null))),
-    [data.groups, form.levelId, form.streamId],
+    () => data.groups.filter((row) => row.active && row.curriculumPath === form.curriculumPath && (!form.levelId || row.levelId === form.levelId) && (row.streamId === null || row.streamId === (form.streamId || null))),
+    [data.groups, form.curriculumPath, form.levelId, form.streamId],
   );
 
   const filtered = useMemo(() => {
@@ -221,12 +226,13 @@ export function StudentsAdminClient({ lang }: { lang: "ar" | "fr" }) {
       const searchable = `${student.fullName} ${student.phone} ${student.studentCode}`.toLowerCase();
       if (needle && !searchable.includes(needle)) return false;
       if (levelFilter && student.levelId !== levelFilter) return false;
+      if (curriculumPathFilter && student.curriculumPath !== curriculumPathFilter) return false;
       if (statusFilter && student.status !== statusFilter) return false;
       const subscription = student.currentSubscription?.status ?? "NONE";
       if (subscriptionFilter && subscription !== subscriptionFilter) return false;
       return true;
     });
-  }, [data.students, query, levelFilter, statusFilter, subscriptionFilter]);
+  }, [data.students, query, levelFilter, curriculumPathFilter, statusFilter, subscriptionFilter]);
 
   const now = new Date();
   const stats = {
@@ -251,6 +257,7 @@ export function StudentsAdminClient({ lang }: { lang: "ar" | "fr" }) {
       studentCode: student.studentCode,
       levelId: student.levelId,
       streamId: student.streamId ?? "",
+      curriculumPath: student.curriculumPath,
       primaryGroupId: student.primaryGroupId ?? "",
       preferredLanguage: student.preferredLanguage,
       offerId: "",
@@ -274,6 +281,7 @@ export function StudentsAdminClient({ lang }: { lang: "ar" | "fr" }) {
             studentCode: form.studentCode,
             levelId: form.levelId,
             streamId: form.streamId || null,
+            curriculumPath: form.curriculumPath,
             primaryGroupId: form.primaryGroupId || null,
             preferredLanguage: form.preferredLanguage,
           }),
@@ -286,6 +294,7 @@ export function StudentsAdminClient({ lang }: { lang: "ar" | "fr" }) {
           body: JSON.stringify({
             ...form,
             streamId: form.streamId || null,
+            curriculumPath: form.curriculumPath,
             primaryGroupId: form.primaryGroupId || null,
             offerId: form.offerId || null,
           }),
@@ -441,12 +450,13 @@ export function StudentsAdminClient({ lang }: { lang: "ar" | "fr" }) {
 
   function exportStudents() {
     downloadCsv("prof-younes-eleves.csv", [
-      ["fullName", "phone", "studentCode", "level", "stream", "group", "accountStatus", "subscriptionStatus", "deviceBound", "progressPercent", "lastLoginAt"],
+      ["fullName", "phone", "studentCode", "level", "curriculumPath", "stream", "group", "accountStatus", "subscriptionStatus", "deviceBound", "progressPercent", "lastLoginAt"],
       ...filtered.map((student) => [
         student.fullName,
         student.phone,
         student.studentCode,
         names.level.get(student.levelId) ?? "",
+        student.curriculumPath,
         student.streamId ? names.stream.get(student.streamId) ?? "" : "",
         student.primaryGroupId ? names.group.get(student.primaryGroupId) ?? "" : "",
         student.status,
@@ -460,8 +470,8 @@ export function StudentsAdminClient({ lang }: { lang: "ar" | "fr" }) {
 
   function downloadTemplate() {
     downloadCsv("prof-younes-import-template.csv", [
-      ["fullName", "phone", "level", "stream", "group", "password", "studentCode", "offer"],
-      ["Nom Eleve", "0612345678", data.levels[0]?.name ?? "1AC", data.streams[0]?.name ?? "", data.groups[0]?.name ?? "", "", "", data.offers[0]?.name ?? ""],
+      ["fullName", "phone", "level", "curriculumPath", "stream", "group", "password", "studentCode", "offer"],
+      ["Nom Eleve", "0612345678", data.levels[0]?.name ?? "1AC", "ORDINARY", data.streams[0]?.name ?? "", data.groups.find((g) => g.curriculumPath === "ORDINARY")?.name ?? "", "", "", data.offers[0]?.name ?? ""],
     ]);
   }
 
@@ -484,6 +494,7 @@ export function StudentsAdminClient({ lang }: { lang: "ar" | "fr" }) {
         fullName: indexOf("fullName", "name", "nom"),
         phone: indexOf("phone", "telephone", "whatsapp"),
         level: indexOf("level", "niveau"),
+        curriculumPath: indexOf("curriculumPath", "curriculum", "parcours", "مسار"),
         stream: indexOf("stream", "filiere", "filière"),
         group: indexOf("group", "groupe"),
         password: indexOf("password", "motdepasse"),
@@ -504,11 +515,14 @@ export function StudentsAdminClient({ lang }: { lang: "ar" | "fr" }) {
         if (!fullName || !phone || !levelName) continue;
         const level = data.levels.find((item) => item.name.toLowerCase() === levelName.toLowerCase());
         if (!level) { failures.push(`${fullName}: level`); continue; }
+        const pathRaw = value(indexes.curriculumPath).toUpperCase();
+        const curriculumPath: CurriculumPath = pathRaw === "PIONEER" ? "PIONEER" : "ORDINARY";
+        if (pathRaw && pathRaw !== "ORDINARY" && pathRaw !== "PIONEER") { failures.push(`${fullName}: curriculumPath`); continue; }
         const streamName = value(indexes.stream);
         const stream = streamName ? data.streams.find((item) => item.levelId === level.id && item.name.toLowerCase() === streamName.toLowerCase()) : undefined;
         if (streamName && !stream) { failures.push(`${fullName}: stream`); continue; }
         const groupName = value(indexes.group);
-        const group = groupName ? data.groups.find((item) => item.levelId === level.id && item.name.toLowerCase() === groupName.toLowerCase()) : undefined;
+        const group = groupName ? data.groups.find((item) => item.levelId === level.id && item.curriculumPath === curriculumPath && item.name.toLowerCase() === groupName.toLowerCase()) : undefined;
         if (groupName && !group) { failures.push(`${fullName}: group`); continue; }
         const offerName = value(indexes.offer);
         const offer = offerName ? data.offers.find((item) => item.name.toLowerCase() === offerName.toLowerCase()) : undefined;
@@ -525,6 +539,7 @@ export function StudentsAdminClient({ lang }: { lang: "ar" | "fr" }) {
               studentCode: value(indexes.studentCode) || undefined,
               levelId: level.id,
               streamId: stream?.id ?? null,
+              curriculumPath,
               primaryGroupId: group?.id ?? null,
               offerId: offer?.id ?? null,
               subscriptionStatus: "ACTIVE",
@@ -615,6 +630,7 @@ export function StudentsAdminClient({ lang }: { lang: "ar" | "fr" }) {
             {!editing && <Field label={rtl ? "كلمة السر" : "Mot de passe"}><input required minLength={8} type="password" className={inputClass} value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })} /></Field>}
             <Field label={rtl ? "كود التلميذ (اختياري)" : "Code élève (optionnel)"}><input className={inputClass} placeholder="Auto" value={form.studentCode} onChange={(e) => setForm({ ...form, studentCode: e.target.value })} /></Field>
             <Field label={rtl ? "المستوى" : "Niveau"}><select required className={inputClass} value={form.levelId} onChange={(e) => setForm({ ...form, levelId: e.target.value, streamId: "", primaryGroupId: "" })}><option value="">—</option>{data.levels.map((row) => <option key={row.id} value={row.id}>{row.name}</option>)}</select></Field>
+            <Field label={rtl ? "المسار الدراسي" : "Parcours scolaire"}><select required className={inputClass} value={form.curriculumPath} onChange={(e) => setForm({ ...form, curriculumPath: e.target.value === "PIONEER" ? "PIONEER" : "ORDINARY", primaryGroupId: "" })}><option value="ORDINARY">{rtl ? "المدرسة العادية" : "Enseignement ordinaire"}</option><option value="PIONEER">{rtl ? "مدارس الريادة" : "Écoles Pionnières"}</option></select></Field>
             <Field label={rtl ? "الشعبة" : "Filière"}><select className={inputClass} value={form.streamId} onChange={(e) => setForm({ ...form, streamId: e.target.value, primaryGroupId: "" })}><option value="">{rtl ? "بدون شعبة" : "Sans filière"}</option>{visibleStreams.map((row) => <option key={row.id} value={row.id}>{row.name}</option>)}</select></Field>
             <Field label={rtl ? "المجموعة" : "Groupe"}><select className={inputClass} value={form.primaryGroupId} onChange={(e) => setForm({ ...form, primaryGroupId: e.target.value })}><option value="">{rtl ? "بدون مجموعة" : "Sans groupe"}</option>{visibleGroups.map((row) => <option key={row.id} value={row.id}>{row.name}</option>)}</select></Field>
             <Field label={rtl ? "لغة الحساب" : "Langue"}><select className={inputClass} value={form.preferredLanguage} onChange={(e) => setForm({ ...form, preferredLanguage: e.target.value === "fr" ? "fr" : "ar" })}><option value="ar">العربية</option><option value="fr">Français</option></select></Field>
@@ -625,21 +641,23 @@ export function StudentsAdminClient({ lang }: { lang: "ar" | "fr" }) {
         </section>
 
         <section className="rounded-3xl border border-white/10 bg-white/[0.04] p-4 sm:p-5">
-          <div className="mb-4 grid gap-3 md:grid-cols-4">
+          <div className="mb-4 grid gap-3 md:grid-cols-5">
             <input className={inputClass} placeholder={rtl ? "بحث بالاسم، الهاتف أو الكود…" : "Nom, téléphone ou code…"} value={query} onChange={(e) => setQuery(e.target.value)} />
             <select className={inputClass} value={levelFilter} onChange={(e) => setLevelFilter(e.target.value)}><option value="">{rtl ? "كل المستويات" : "Tous les niveaux"}</option>{data.levels.map((row) => <option key={row.id} value={row.id}>{row.name}</option>)}</select>
+            <select className={inputClass} value={curriculumPathFilter} onChange={(e) => setCurriculumPathFilter(e.target.value)}><option value="">{rtl ? "جميع المسارات" : "Tous les parcours"}</option><option value="ORDINARY">{rtl ? "المدرسة العادية" : "Ordinaire"}</option><option value="PIONEER">{rtl ? "مدارس الريادة" : "Écoles Pionnières"}</option></select>
             <select className={inputClass} value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)}><option value="">{rtl ? "كل الحسابات" : "Tous les comptes"}</option><option value="ACTIVE">ACTIVE</option><option value="DISABLED">DISABLED</option></select>
             <select className={inputClass} value={subscriptionFilter} onChange={(e) => setSubscriptionFilter(e.target.value)}><option value="">{rtl ? "كل الاشتراكات" : "Tous les abonnements"}</option><option value="ACTIVE">ACTIVE</option><option value="PENDING">PENDING</option><option value="SUSPENDED">SUSPENDED</option><option value="EXPIRED">EXPIRED</option><option value="NONE">NONE</option></select>
           </div>
 
           {loading ? <div className="p-8 text-center text-white/50">{rtl ? "جاري تحميل التلاميذ…" : "Chargement…"}</div> : filtered.length === 0 ? <div className="p-8 text-center text-white/45">{rtl ? "ما كاين حتى تلميذ بهاد الفلتر." : "Aucun élève avec ces filtres."}</div> : (
             <div className="overflow-x-auto">
-              <table className="min-w-[1450px] w-full text-sm">
-                <thead className="text-xs uppercase tracking-wide text-white/45"><tr><th className="px-3 py-3 text-start">{rtl ? "التلميذ" : "Élève"}</th><th className="px-3 py-3 text-start">{rtl ? "المستوى" : "Niveau"}</th><th className="px-3 py-3 text-start">{rtl ? "الحساب" : "Compte"}</th><th className="px-3 py-3 text-start">{rtl ? "الاشتراك" : "Abonnement"}</th><th className="px-3 py-3 text-start">{rtl ? "الجهاز" : "Appareil"}</th><th className="px-3 py-3 text-start">{rtl ? "التقدم" : "Progression"}</th><th className="px-3 py-3 text-start">{rtl ? "آخر دخول" : "Dernière connexion"}</th><th className="px-3 py-3 text-start">{rtl ? "العمليات" : "Actions"}</th></tr></thead>
+              <table className="min-w-[1550px] w-full text-sm">
+                <thead className="text-xs uppercase tracking-wide text-white/45"><tr><th className="px-3 py-3 text-start">{rtl ? "التلميذ" : "Élève"}</th><th className="px-3 py-3 text-start">{rtl ? "المستوى" : "Niveau"}</th><th className="px-3 py-3 text-start">{rtl ? "المسار" : "Parcours"}</th><th className="px-3 py-3 text-start">{rtl ? "الحساب" : "Compte"}</th><th className="px-3 py-3 text-start">{rtl ? "الاشتراك" : "Abonnement"}</th><th className="px-3 py-3 text-start">{rtl ? "الجهاز" : "Appareil"}</th><th className="px-3 py-3 text-start">{rtl ? "التقدم" : "Progression"}</th><th className="px-3 py-3 text-start">{rtl ? "آخر دخول" : "Dernière connexion"}</th><th className="px-3 py-3 text-start">{rtl ? "العمليات" : "Actions"}</th></tr></thead>
                 <tbody>{filtered.map((student) => (
                   <tr key={student.id} className="border-t border-white/8 align-top">
                     <td className="px-3 py-4"><p className="font-black">{student.fullName}</p><p className="mt-1 text-xs text-white/50">{student.phone} · {student.studentCode}</p></td>
                     <td className="px-3 py-4"><p>{names.level.get(student.levelId)}</p><p className="text-xs text-white/45">{student.streamId ? names.stream.get(student.streamId) : "—"}{student.primaryGroupId ? ` · ${names.group.get(student.primaryGroupId)}` : ""}</p></td>
+                    <td className="px-3 py-4"><Badge value={student.curriculumPath} /></td>
                     <td className="px-3 py-4"><Badge value={student.status} /></td>
                     <td className="px-3 py-4"><Badge value={student.currentSubscription?.status ?? "NONE"} /><p className="mt-1 max-w-40 truncate text-xs text-white/45">{student.currentSubscription?.offerName ?? "—"}</p></td>
                     <td className="px-3 py-4"><Badge value={student.device?.deviceBound ? "BOUND" : "UNBOUND"} /><p className="mt-1 text-xs text-white/45">{student.device?.deviceBound ? userAgentLabel(student.device.userAgent) : (rtl ? "لم يسجل جهاز بعد" : "Aucun appareil")}</p></td>
