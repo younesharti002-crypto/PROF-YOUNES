@@ -30,7 +30,8 @@ export function AssessmentStudio({ lang }: { lang: "ar" | "fr" }) {
     setLoading(false);
   }, []);
 
-  useEffect(() => { void load(); }, [load]);
+// eslint-disable-next-line react-hooks/set-state-in-effect -- starts an asynchronous fetch; the state update runs after the request resolves.
+    useEffect(() => { void load(); }, [load]);
 
   async function mutate(payload: Record<string, unknown>, success: string) {
     setBusy(true); setMessage("");
