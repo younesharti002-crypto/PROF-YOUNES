@@ -3,7 +3,7 @@
 import { FormEvent, useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 
-type Row = { id: string; name?: string; title?: string; status?: string; courseId?: string; chapterId?: string; subjectId?: string; academicYearId?: string; levelId?: string; streamId?: string | null; description?: string | null; slug?: string; summary?: string | null; videoUrl?: string | null; pdfUrl?: string | null; position?: number };
+type Row = { id: string; name?: string; title?: string; status?: string; courseId?: string; chapterId?: string; subjectId?: string; academicYearId?: string; levelId?: string; streamId?: string | null; curriculumPath?: "ORDINARY" | "PIONEER" | null; description?: string | null; slug?: string; summary?: string | null; videoUrl?: string | null; pdfUrl?: string | null; position?: number };
 type Data = { academicYears: Row[]; levels: Row[]; streams: Row[]; subjects: Row[]; courses: Row[]; chapters: Row[]; lessons: Row[] };
 
 const emptyData: Data = { academicYears: [], levels: [], streams: [], subjects: [], courses: [], chapters: [], lessons: [] };
@@ -51,7 +51,7 @@ export function ContentStudio({ lang }: { lang: "ar" | "fr" }) {
   async function createCourse(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const form = new FormData(event.currentTarget);
-    const ok = await mutate({ operation: "course.create", title: form.get("title"), slug: form.get("slug"), description: form.get("description"), subjectId: form.get("subjectId"), academicYearId: form.get("academicYearId"), levelId: form.get("levelId"), streamId: form.get("streamId") }, ar ? "تم إنشاء الكورس." : "Cours créé.");
+    const ok = await mutate({ operation: "course.create", title: form.get("title"), slug: form.get("slug"), description: form.get("description"), subjectId: form.get("subjectId"), academicYearId: form.get("academicYearId"), levelId: form.get("levelId"), streamId: form.get("streamId"), curriculumPath: form.get("curriculumPath") }, ar ? "تم إنشاء الكورس." : "Cours créé.");
     if (ok) event.currentTarget.reset();
   }
 
@@ -118,6 +118,7 @@ export function ContentStudio({ lang }: { lang: "ar" | "fr" }) {
               <Select name="academicYearId" label={ar ? "السنة الدراسية" : "Année"} rows={data.academicYears} required />
               <Select name="levelId" label={ar ? "المستوى" : "Niveau"} rows={data.levels} required />
               <Select name="streamId" label={ar ? "الشعبة (اختياري)" : "Filière (optionnel)"} rows={data.streams} />
+              <label className="block"><span className="mb-1 block text-[10px] font-bold uppercase tracking-wide text-chalk-dim">{ar ? "المسار الدراسي" : "Parcours scolaire"}</span><select name="curriculumPath" required defaultValue="ORDINARY" className="w-full rounded-2xl border border-white/10 bg-[#081827] px-4 py-3 text-sm text-chalk outline-none focus:border-accent/60"><option value="ORDINARY">{ar ? "المدرسة العادية" : "Enseignement ordinaire"}</option><option value="PIONEER">{ar ? "مدارس الريادة" : "Écoles Pionnières"}</option><option value="SHARED">{ar ? "مشترك بين المسارين" : "Commun aux deux parcours"}</option></select></label>
             </div>
             <textarea name="description" placeholder={ar ? "وصف مختصر للكورس" : "Description du cours"} className="mt-3 min-h-24 w-full rounded-2xl border border-white/10 bg-[#081827] px-4 py-3 text-sm text-chalk outline-none placeholder:text-chalk-dim/55 focus:border-accent/60" />
             <button disabled={busy} className="mt-4 rounded-full bg-accent px-5 py-2.5 text-sm font-black text-board-900 shadow-[0_10px_25px_rgba(209,166,54,0.18)] disabled:opacity-50">{ar ? "إنشاء الكورس" : "Créer le cours"}</button>
@@ -131,7 +132,7 @@ export function ContentStudio({ lang }: { lang: "ar" | "fr" }) {
 
             {selectedCourse ? (
               <div className="mt-5 rounded-3xl border border-accent/15 bg-gradient-to-br from-accent/[0.08] to-white/[0.02] p-5">
-                <div className="flex flex-wrap items-start justify-between gap-4"><div><p className="text-[10px] font-bold text-accent">{ar ? "الكورس النشط" : "Cours actif"}</p><h3 className="mt-1 text-lg font-black">{selectedCourse.title}</h3><p className="mt-1 text-xs text-chalk-dim">/{selectedCourse.slug}</p></div><StatusBadge status={selectedCourse.status || "DRAFT"} /></div>
+                <div className="flex flex-wrap items-start justify-between gap-4"><div><p className="text-[10px] font-bold text-accent">{ar ? "الكورس النشط" : "Cours actif"}</p><h3 className="mt-1 text-lg font-black">{selectedCourse.title}</h3><p className="mt-1 text-xs text-chalk-dim">/{selectedCourse.slug}</p><p className="mt-2 text-[10px] font-bold text-accent">{selectedCourse.curriculumPath === "PIONEER" ? (ar ? "مدارس الريادة" : "Écoles Pionnières") : selectedCourse.curriculumPath === "ORDINARY" ? (ar ? "المدرسة العادية" : "Enseignement ordinaire") : (ar ? "مشترك بين المسارين" : "Commun aux deux parcours")}</p></div><StatusBadge status={selectedCourse.status || "DRAFT"} /></div>
                 <div className="mt-4"><StatusButtons busy={busy} onSet={(next) => setStatus("course", selectedCourse.id, next)} lang={lang} /></div>
               </div>
             ) : <p className="mt-6 text-sm text-chalk-dim">{ar ? "أنشئ أول كورس للبدء." : "Créez votre premier cours."}</p>}
