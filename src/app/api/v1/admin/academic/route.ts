@@ -77,6 +77,7 @@ export async function GET(request: NextRequest) {
         studentCode: studentProfiles.studentCode,
         levelId: studentProfiles.levelId,
         streamId: studentProfiles.streamId,
+        curriculumPath: studentProfiles.curriculumPath,
         primaryGroupId: studentProfiles.primaryGroupId,
       })
       .from(studentProfiles)
@@ -182,10 +183,11 @@ export async function POST(request: NextRequest) {
     const academicYearId = uuid(body.academicYearId);
     const levelId = uuid(body.levelId);
     const streamId = optionalUuid(body.streamId);
-    if (!name || !academicYearId || !levelId || streamId === undefined) {
+    const curriculumPath = body.curriculumPath === "PIONEER" ? "PIONEER" : body.curriculumPath === undefined || body.curriculumPath === "ORDINARY" ? "ORDINARY" : null;
+    if (!name || !academicYearId || !levelId || streamId === undefined || !curriculumPath) {
       return errorResponse(400, "INVALID_GROUP", "Group name, academic year and level are required.");
     }
-    const values = { name, academicYearId, levelId, streamId, active: body.active !== false, updatedAt: new Date() };
+    const values = { name, academicYearId, levelId, streamId, curriculumPath, active: body.active !== false, updatedAt: new Date() };
     const [record] = action === "create"
       ? await db.insert(groups).values(values).returning()
       : await db.update(groups).set(values).where(eq(groups.id, id!)).returning();
