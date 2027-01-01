@@ -66,7 +66,8 @@ export function StudentLiveHub({ lang }: { lang: "ar" | "fr" }) {
     setLoading(false);
   }, []);
 
-  useEffect(() => { void load(); }, [load]);
+// eslint-disable-next-line react-hooks/set-state-in-effect -- starts an asynchronous fetch; the state update runs after the request resolves.
+    useEffect(() => { void load(); }, [load]);
 
   const upcoming = useMemo(() => data?.sessions.filter((session) => session.status === "LIVE" || session.status === "SCHEDULED") ?? [], [data]);
   const replays = useMemo(() => data?.sessions.filter((session) => session.status === "COMPLETED" && session.replayUrl) ?? [], [data]);
