@@ -26,7 +26,7 @@
 - [ ] Run CI, typecheck, lint and production build.
 
 ## Phase 2 — academic model
-The current schema has academic years, levels, streams, groups and subjects. It does not have a distinct curriculum-path entity.
+The schema now has a dedicated curriculum-path enum used by student profiles and groups; courses use a nullable path where null explicitly means shared.
 
 Required design:
 - Add a curriculum-path entity with stable keys ORDINARY and PIONEER.
@@ -62,3 +62,10 @@ Required design:
 - Student credential messages use the active deployment origin instead of the PROF HARTI domain.
 - The inherited portrait extraction prebuild hook has been removed; no PROF HARTI portrait is reused.
 - The curriculum-path schema and end-to-end academic isolation are not implemented yet; they remain a release blocker.
+
+
+## Latest validation notes
+
+- `test:qa`, TypeScript, ESLint and production build passed on the curriculum-path implementation commit `d40275ce11d5d7b7412fa6159cc2690466904634`.
+- Subsequent updates make `DATABASE_URL` mandatory in the Drizzle config and include all three schema files (core, content and assessments); the latest CI is being rerun for these final adjustments.
+- No production database has been connected, no migration has been applied to a live database, and no Vercel deployment has been created.
