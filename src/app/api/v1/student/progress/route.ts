@@ -23,7 +23,7 @@ function isProgressStatus(value: unknown): value is ProgressStatus {
 
 async function canAccessLesson(studentId: string, lessonId: string) {
   const [profile] = await db
-    .select({ levelId: studentProfiles.levelId, streamId: studentProfiles.streamId })
+    .select({ levelId: studentProfiles.levelId, streamId: studentProfiles.streamId, curriculumPath: studentProfiles.curriculumPath })
     .from(studentProfiles)
     .where(eq(studentProfiles.userId, studentId))
     .limit(1);
@@ -36,6 +36,7 @@ async function canAccessLesson(studentId: string, lessonId: string) {
   const streamCondition = profile.streamId
     ? or(isNull(courses.streamId), eq(courses.streamId, profile.streamId))
     : isNull(courses.streamId);
+  const curriculumPathCondition = or(isNull(courses.curriculumPath), eq(courses.curriculumPath, profile.curriculumPath));
 
   const [row] = await db
     .select({ academicYearId: courses.academicYearId })
@@ -50,6 +51,7 @@ async function canAccessLesson(studentId: string, lessonId: string) {
         eq(courses.status, "PUBLISHED"),
         eq(courses.levelId, profile.levelId),
         streamCondition,
+        curriculumPathCondition,
       ),
     )
     .limit(1);
